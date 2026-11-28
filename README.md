@@ -274,7 +274,7 @@ Workflow: **Load → Validate → Clean → Integrate → Engineer features → 
 ## Repository Structure
 
 ```text
-Brazilian-E-commerce-Dataset/
+Brazillian-E-commerce-Dataset/
 ├── Dashboard/
 │   └── olist_dashboard_full.html
 ├── Data/                     # cleaned source tables (.xlsx)
@@ -298,8 +298,8 @@ Brazilian-E-commerce-Dataset/
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/jamesloydtapdasan-beep/Brazilian-E-commerce-Dataset.git
-cd Brazilian-E-commerce-Dataset
+git clone https://github.com/JLAnalystDev/Brazillian-E-commerce-Dataset.git
+cd Brazillian-E-commerce-Dataset
 ```
 
 **2. Install dependencies**
@@ -348,4 +348,4 @@ This repository is for educational and portfolio purposes. The original dataset 
 
 ## Author
 
-**James Loyd Tapdasan** · [GitHub](https://github.com/jamesloydtapdasan-beep)
+**James Loyd Tapdasan** · [GitHub](https://github.com/JLAnalystDev)
