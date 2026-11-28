@@ -1,635 +1,351 @@
 # Brazilian E-Commerce Business Analytics
 
-An end-to-end data analytics project using the Brazilian E-Commerce Public Dataset by Olist. The project analyzes sales, products, customers, sellers, payments, delivery performance, geography, and customer satisfaction using Python, SQL, Jupyter Notebook, visualizations, and an interactive dashboard.
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?logo=pandas&logoColor=white)
+![MySQL](https://img.shields.io/badge/SQL-MySQL%208.0%2B-4479A1?logo=mysql&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Dashboard-Chart.js-FF6384?logo=chartdotjs&logoColor=white)
 
-The goal is to transform raw relational e-commerce data into validated analysis, meaningful business insights, and actionable recommendations through a reproducible analytics workflow.
+An end-to-end analytics project on the **Olist Brazilian E-Commerce Public Dataset**: nine relational tables, roughly 100,000 orders placed between September 2016 and October 2018. The project validates and joins the data, analyzes sales, products, customers, sellers, payments, delivery, and reviews in Python and SQL, and presents the results in an interactive HTML dashboard with business recommendations.
 
-## 1. Project Overview
+---
 
-This project analyzes the Brazilian E-Commerce Public Dataset by Olist, a real-world anonymized dataset containing information about orders placed through the Olist marketplace.
+## Table of Contents
 
-The project covers the complete analytical process:
+1. [Headline Results](#headline-results)
+2. [Business Questions](#business-questions)
+3. [Key Findings](#key-findings)
+4. [Business Recommendations](#business-recommendations)
+5. [Visual Highlights](#visual-highlights)
+6. [Interactive Dashboard](#interactive-dashboard)
+7. [Data and Architecture](#data-and-architecture)
+8. [Data Quality and Validation](#data-quality-and-validation)
+9. [Methodology](#methodology)
+10. [Tech Stack](#tech-stack)
+11. [Repository Structure](#repository-structure)
+12. [How to Reproduce](#how-to-reproduce)
+13. [Limitations](#limitations)
+14. [Dataset Attribution and License](#dataset-attribution-and-license)
 
-```
-Raw Data
-    ↓
-Data Cleaning
-    ↓
-Data Validation
-    ↓
-SQL / Relational Analysis
-    ↓
-Data Integration
-    ↓
-Exploratory Data Analysis
-    ↓
-Business Analysis
-    ↓
-Visualization
-    ↓
-Dashboard
-    ↓
-Business Insights
-    ↓
-Recommendations
-```
+---
 
-The analysis focuses on understanding how the marketplace performs commercially and operationally, including sales trends, product performance, customer behavior, seller performance, payment preferences, delivery reliability, and customer satisfaction.
+## Headline Results
 
-## 2. Business Problem
-
-Olist operates across multiple sellers, products, customers, and geographic regions. Understanding how these components interact is important for evaluating marketplace performance and identifying areas for improvement.
-
-This project investigates the following business questions:
-
-- How is the business performing overall, and how has performance changed over time?
-- Which product categories generate the most revenue?
-- Which product categories generate the highest sales volume?
-- Where are Olist's customers geographically concentrated?
-- Does customer concentration correspond with revenue concentration?
-- Which sellers are the strongest performers?
-- How concentrated is revenue among sellers?
-- How long does delivery typically take?
-- How reliable is delivery compared with the estimated delivery date?
-- Is delivery performance associated with customer satisfaction?
-- Which payment methods are most commonly used?
-- How do customers prefer to pay in terms of installments?
-- Which geographic areas, categories, or customer segments represent potential growth opportunities?
-- What factors are associated with poor customer experiences?
-
-The objective is not simply to produce charts. The project translates analytical results into findings and recommendations that could support commercial and operational decision-making.
-
-## 3. Analytical Scope
-
-The project covers several major areas of e-commerce analytics.
-
-**Sales Performance**
-- Revenue analysis
-- Order volume
-- Average order value
-- Monthly sales trends
-- Revenue growth patterns
-- Sales performance over time
-
-**Product Analysis**
-- Product category performance
-- Revenue by category
-- Sales volume by category
-- Top-performing products and categories
-- Category concentration
-
-**Customer Analysis**
-- Customer distribution
-- Customer purchasing behavior
-- Repeat-customer analysis
-- Customer monetary value
-- RFM-style customer segmentation
-
-**Geographic Analysis**
-- Customer distribution by state
-- Customer distribution by city
-- Seller distribution by state
-- Revenue concentration by geography
-- Potential geographic opportunities
-
-**Seller Analysis**
-- Seller order volume
-- Seller revenue
-- Top-performing sellers
-- Seller concentration
-- Seller geographic distribution
-
-**Delivery and Logistics**
-- Delivery time
-- Median delivery time
-- Estimated versus actual delivery
-- On-time delivery rate
-- Late delivery analysis
-- Delivery performance by category and geography
-
-**Customer Satisfaction**
-- Review score distribution
-- Average review score
-- Review performance by category
-- Delivery performance versus review scores
-- Low-rating patterns
-
-**Payment Analysis**
-- Payment method usage
-- Payment value
-- Installment behavior
-- Payment patterns
-- Payment methods by order value
-
-## 4. Data Architecture
-
-The Olist dataset consists of multiple relational tables connected through shared identifiers.
-
-```
-                         ┌──────────────────┐
-                         │    CUSTOMERS     │
-                         │   customer_id    │
-                         │ customer_unique  │
-                         └────────┬─────────┘
-                                  │
-                                  │ customer_id
-                                  ▼
-                         ┌──────────────────┐
-                         │      ORDERS      │
-                         │     order_id     │
-                         └────────┬─────────┘
-                                  │
-                 ┌────────────────┼────────────────┐
-                 │                │                │
-                 │ order_id       │ order_id       │ order_id
-                 ▼                ▼                ▼
-        ┌────────────────┐ ┌───────────────┐ ┌───────────────┐
-        │  ORDER ITEMS   │ │   PAYMENTS    │ │    REVIEWS    │
-        │    order_id    │ │   order_id    │ │   review_id   │
-        │   product_id   │ │ payment_type  │ │ review_score  │
-        │    seller_id   │ │ payment_value │ │               │
-        └───────┬────────┘ └───────────────┘ └───────────────┘
-                │
-          ┌─────┴─────┐
-          │           │
-          ▼           ▼
-   ┌────────────┐ ┌────────────┐
-   │  PRODUCTS  │ │  SELLERS   │
-   │ product_id │ │ seller_id  │
-   │ category   │ │ location   │
-   └──────┬─────┘ └────────────┘
-          │
-          │ product_category_name
-          ▼
-   ┌────────────────────────┐
-   │ CATEGORY TRANSLATION   │
-   │ Portuguese → English   │
-   └────────────────────────┘
-```
-
-`orders` serves as the central transaction table. It connects customers with order items, payments, and reviews. Order items connect individual transactions to products and sellers.
-
-The relationships were validated before performing analytical joins.
-
-## 5. Dataset
-
-The project uses nine supplied source files.
-
-| File | Purpose |
+| Metric | Result |
 |---|---|
-| `olist_orders_dataset.csv.xlsx` | Order lifecycle and timestamps |
-| `olist_order_items_dataset.csv.xlsx` | Products, sellers, prices, and freight per order item |
-| `olist_order_payments_dataset.csv.xlsx` | Payment methods, values, and installments |
-| `olist_order_reviews_dataset.csv.xlsx` | Customer reviews and review scores |
-| `olist_customers_dataset.csv.xlsx` | Customer identifiers and geographic information |
-| `olist_products_dataset.csv.xlsx` | Product categories and physical attributes |
-| `olist_sellers_dataset.csv.xlsx` | Seller identifiers and geographic information |
-| `product_category_name_translation.csv.xlsx` | Portuguese-to-English category translation |
-| `geolocation_change_log.csv.xlsx` | Identified as a duplicate of the orders dataset |
+| Revenue (delivered orders, excluding freight) | **R$ 13.22M** from **96,478** delivered orders |
+| Average order value | **R$ 137.04** |
+| Peak month | **November 2017** (R$ 987,765) |
+| Jan-Aug 2018 vs Jan-Aug 2017 revenue | **+141.1%** |
+| Top category by revenue | **health_beauty** (9.3% of revenue); top 10 categories hold **62.4%** |
+| Top state | **São Paulo (SP)**: 38.3% of revenue; top 3 states hold **63.4%** |
+| Seller concentration | Top 10% of sellers earn **67.1%** of revenue; **17.9%** of sellers produce 80% |
+| Repeat customers | Only **3.0%** of customers, generating 5.5% of revenue |
+| Most used payment method | **Credit card**: 73.9% of transactions, 78.3% of payment value |
+| Median delivery time | **10.2 days** (90th percentile: 23.1 days) |
+| On-time delivery rate | **93.2%** (late orders average 10.6 days late) |
+| Average review score | **4.09 / 5** |
+| Review score, on-time vs late orders | **4.29** vs **2.27** |
 
-The observed order history covers approximately September 2016 to October 2018.
+---
 
-Exact row counts, column counts, data types, and validation results are calculated programmatically in the notebook.
+## Business Questions
 
-## 6. Data Quality and Preparation
+The analysis is organized around 14 questions a commercial team would ask:
 
-The raw and cleaned datasets are included in the repository to make the analytical workflow transparent and reproducible.
+1. How is the business performing overall, and how has it changed over time?
+2. Which product categories generate the most revenue?
+3. Which product categories generate the highest sales volume?
+4. Where are customers geographically concentrated?
+5. Does customer concentration correspond with revenue concentration?
+6. Which sellers are the strongest performers?
+7. How concentrated is revenue among sellers?
+8. How long does delivery typically take?
+9. How reliable is delivery compared with the estimated delivery date?
+10. Is delivery performance associated with customer satisfaction?
+11. Which payment methods are most commonly used?
+12. How do customers prefer to pay in terms of installments?
+13. Which regions, categories, or customer segments represent growth opportunities?
+14. What factors are associated with poor customer experiences?
 
-Data validation includes:
+---
 
-- Missing-value analysis
-- Duplicate detection
-- Primary-key validation
-- Numeric-value validation
-- Categorical consistency
-- Referential integrity
-- Date-range validation
-- Date-logic validation
-- Outlier detection
-- Duplicate-file detection
-- Join validation
+## Key Findings
 
-**Important Data Quality Finding**
+### Sales
+- Revenue growth came mainly from **order volume**, not larger baskets.
+- Revenue peaked in **November 2017**, and Jan-Aug 2018 revenue was **141.1% higher** than the same period in 2017.
 
-The file `geolocation_change_log.csv.xlsx` was found to be a byte-for-byte duplicate of the orders dataset rather than genuine geolocation data.
+### Products
+- The top 10 categories generate **62.4%** of revenue across 74 categories.
+- Eight categories appear in both the top 10 by revenue and by volume, including `health_beauty`, `bed_bath_table`, `sports_leisure`, and `computers_accessories`.
+- `watches_gifts`, `cool_stuff`, and `toys` earn high revenue through higher prices (for example, `watches_gifts` averages about R$ 199 per item), while `garden_tools` and `telephony` sell in volume but earn less.
 
-It was therefore excluded from the analytical model.
+| Rank | Category | Revenue (R$) | Share |
+|---:|---|---:|---:|
+| 1 | health_beauty | 1,233,132 | 9.3% |
+| 2 | watches_gifts | 1,166,177 | 8.8% |
+| 3 | bed_bath_table | 1,023,435 | 7.7% |
+| 4 | sports_leisure | 954,853 | 7.2% |
+| 5 | computers_accessories | 888,725 | 6.7% |
 
-**Missing Values**
+### Customers and Geography
+- **São Paulo** accounts for 41.9% of customers and 38.3% of revenue; **SP, RJ, and MG** together hold 63.4% of revenue.
+- Customer concentration tracks revenue concentration closely across states.
+- The business is **acquisition-heavy**: 90,557 of 93,358 customers with a delivered order purchased only once, and repeat customers are 3.0% of the base.
+- A lightweight RFM-style segmentation shows that 38.9% of customers are "dormant one-time" buyers, while loyal repeat buyers are only 1.9%.
 
-Legitimate missing values were preserved rather than automatically removed.
+### Sellers
+- The 3,095 sellers operate across 23 states, and 59.7% are based in SP.
+- The median seller earns **R$ 846**, against a mean of R$ 4,452, which shows a heavily skewed distribution.
+- Revenue concentration is both a partnership opportunity and a dependency risk.
 
-For example, missing delivery timestamps can represent orders that were never approved, shipped, or delivered.
+### Payments
+- Credit cards dominate (73.9% of transactions), followed by boleto (19.0%), vouchers (5.6%), and debit cards (1.5%).
+- **66.9%** of credit-card payments are split into 2 or more installments (mean 3.5).
+- The credit-card share rises with order value, from 71.7% in the lowest value band to 81.3% in the highest, while boleto falls from 23.7% to 16.6%.
 
-These records were excluded only from calculations that require the relevant timestamp.
+### Delivery and Logistics
+- Median delivery takes **10.2 days**, and the median promise buffer is 11.9 days, so most orders arrive well ahead of the estimate.
+- Delivery varies widely by region: **SP is fastest (7.2 days median)** and **AM slowest (25.9 days)**.
+- Late-delivery rates are highest in **AL (21.4%)**, **MA (17.4%)**, and **SE (15.2%)**.
+- Same-state orders have a median of **6.6 days** against **12.7 days** for cross-state orders.
+- `office_furniture` is the slowest category (19.0 days median).
 
-**Customer Identification**
+### Customer Satisfaction
+- 77.1% of reviews are positive (4-5 stars) and 14.7% are negative (1-2 stars).
+- Late orders score **2.02 points lower** than on-time orders (2.27 vs 4.29), and scores fall as delays grow:
 
-The project distinguishes between `customer_id` and `customer_unique_id`.
+| Delivery vs estimate | Orders | Avg review |
+|---|---:|---:|
+| 7+ days early | 75,602 | 4.31 |
+| 0-7 days early | 13,668 | 4.17 |
+| 1-3 days late | 1,847 | 3.29 |
+| 4-7 days late | 1,744 | 2.10 |
+| 8-14 days late | 1,441 | 1.67 |
+| 15+ days late | 1,333 | 1.73 |
 
-`customer_unique_id` is used as the more stable customer-level identifier for repeat-purchase and customer-behavior analysis.
+- Late deliveries are 6.7% of orders but **32.5% of 1-2 star reviews**.
+- The lowest-rated categories include `office_furniture` (3.51), `fixed_telephony` (3.75), and `fashion_male_clothing` (3.76).
 
-## 7. Tech Stack
+> These are **associations, not proof of causation**. Late orders may also involve damaged items or poor communication that lower the score at the same time.
+
+---
+
+## Business Recommendations
+
+| # | Recommendation | Supporting evidence |
+|---:|---|---|
+| 1 | **Prioritize high-performing categories** in promotions and inventory planning, separating value categories from volume categories. | Top 10 categories hold 62.4% of revenue |
+| 2 | **Monitor delivery performance** by seller, state, and category, and act on consistent underperformers. | SP 7.2 days vs AM 25.9 days |
+| 3 | **Treat late delivery as a customer-experience risk**: improve estimate accuracy and communicate delays proactively. | Late orders: 2.27 vs 4.29 average score |
+| 4 | **Investigate low-rated categories** for product-quality or expectation gaps. | `office_furniture` is both slowest and lowest-rated |
+| 5 | **Explore underserved regions** with a plan for local or nearby fulfilment. | Cross-state orders take about twice as long |
+| 6 | **Protect and diversify the seller base**: build relationships with top sellers and recruit in under-supplied states. | 17.9% of sellers produce 80% of revenue |
+| 7 | **Build retention programs** for new and lapsed repeat customers. | Only 3.0% of customers repeat |
+| 8 | **Design promotions around installments** and credit cards, especially for higher-priced items. | 66.9% of card payments use installments |
+
+---
+
+## Visual Highlights
+
+All 15 charts are in [`Visualizations/`](Visualizations/).
+
+**Monthly revenue and orders**
+
+![Monthly revenue and orders](Visualizations/02_monthly_revenue_orders_trend.png)
+
+**Top 10 categories by revenue**
+
+![Top 10 categories by revenue](Visualizations/04_top10_categories_by_revenue.png)
+
+**Seller revenue concentration (Pareto)**
+
+![Seller revenue Pareto](Visualizations/15_pareto_seller_revenue_concentration.png)
+
+**Delivery time and delay distribution**
+
+![Delivery time distribution](Visualizations/10_delivery_time_distribution_and_delay.png)
+
+**Review scores: on-time vs late**
+
+![Review score on-time vs late](Visualizations/13_review_score_ontime_vs_late.png)
+
+---
+
+## Interactive Dashboard
+
+[`Dashboard/olist_dashboard_full.html`](Dashboard/olist_dashboard_full.html) is a self-contained, interactive executive dashboard built with HTML, JavaScript, and Chart.js. It has six pages:
+
+- Executive Overview
+- Sales Performance
+- Customer Analytics
+- Seller Analytics
+- Logistics & Delivery
+- Customer Satisfaction
+
+Global filters cover month range, customer state, product category, order status, payment type, and seller.
+
+**To open it:** download the file and open it in any modern browser. GitHub shows HTML files as source code, so it will not render inside the repository. An internet connection is needed to load Chart.js and the fonts from their CDNs.
+
+---
+
+## Data and Architecture
+
+The dataset has multiple relational tables connected by shared keys. `orders` is the central transaction table.
+
+```text
+customers
+    │  customer_id
+    ▼
+ orders ───────── order_id ──────► payments
+    │
+    ├──────────── order_id ──────► reviews
+    │
+    │  order_id
+    ▼
+order_items
+    ├── product_id ──► products ── product_category_name ──► category_translation
+    └── seller_id  ──► sellers
+```
+
+| Table | Rows | Purpose |
+|---|---:|---|
+| `orders` | 99,441 | Order status and lifecycle timestamps |
+| `order_items` | 112,650 | Products, sellers, price, and freight per item |
+| `payments` | 103,886 | Payment method, installments, and value |
+| `reviews` | 99,026 | Review scores and comments |
+| `customers` | 99,441 | Customer IDs and location |
+| `products` | 32,951 | Category and physical attributes |
+| `sellers` | 3,095 | Seller IDs and location |
+| `category_translation` | 71 | Portuguese-to-English category names |
+
+The order history runs from **2016-09-04 to 2018-10-17**.
+
+---
+
+## Data Quality and Validation
+
+Validation was completed before any business conclusions were drawn:
+
+- **Duplicate source file:** `geolocation_change_log.csv.xlsx` was found to be a **byte-for-byte duplicate of the orders table**, not real geolocation data, and was excluded from the analysis.
+- **No full-row duplicates** in any table, and primary keys are unique where expected.
+- **Zero orphaned records** across all checked foreign-key relationships.
+- **Join checks passed:** no rows were lost or duplicated after joining, and revenue was unchanged.
+- **Legitimate nulls preserved:** missing delivery timestamps (for example, 2,965 missing customer-delivery dates) reflect orders that were not delivered, so they were excluded only from calculations that need them.
+- **Date logic:** no approval timestamps precede purchase. **23 orders** have carrier-pickup dates later than customer-delivery dates; they were kept, documented, and excluded from the carrier-leg metric.
+- **Review integrity:** all review scores are in the range 1-5. 546 orders have more than one review, so scores are averaged per order.
+- **Outliers** were scanned and the highest-priced items checked for plausibility (for example, large appliances and computers).
+- **Customer identity:** `customer_unique_id` (a person) is used for repeat-purchase analysis, because `customer_id` is a per-order key.
+- **Categories:** 610 products with no category are labeled `unknown`, and 2 categories without an English translation were kept in Portuguese.
+
+---
+
+## Methodology
+
+| Concept | Definition used |
+|---|---|
+| **Revenue** | Sum of item `price` for **delivered** orders. Freight is tracked separately and is not counted as revenue. |
+| **Average order value** | Item price per delivered order, averaged across delivered orders |
+| **Delivery time** | Days from `order_purchase_timestamp` to `order_delivered_customer_date` |
+| **Late delivery** | Delivered on a calendar day after `order_estimated_delivery_date` |
+| **Customer** | `customer_unique_id` |
+| **Review score (per order)** | Average of all review rows on the order |
+
+Workflow: **Load → Validate → Clean → Integrate → Engineer features → Analyze → Visualize → Insights → Recommendations**.
+
+---
+
+## Tech Stack
 
 | Technology | Role |
 |---|---|
-| Python | Core data analysis language |
-| Pandas | Data cleaning, transformation, joining, and aggregation |
-| NumPy | Numerical operations |
-| OpenPyXL | Reading Excel source files |
-| Matplotlib | Data visualization |
-| Seaborn | Statistical visualization |
+| Python | Core analysis language |
+| Pandas, NumPy | Cleaning, joins, aggregation, numerical work |
+| OpenPyXL | Reading the Excel source files |
+| Matplotlib, Seaborn | Static visualizations |
 | Jupyter Notebook | Reproducible analysis and documentation |
-| SQL | Relational querying and analytical validation |
-| Power BI | Interactive business dashboard |
-| Git / GitHub | Version control and project presentation |
+| MySQL 8.0+ | Relational schema and analytical data extraction |
+| HTML, JavaScript, Chart.js | Interactive executive dashboard |
+| Git / GitHub | Version control and presentation |
 
-## 8. Project Structure
+---
 
-```
-Brazilian-Ecommerce-Analytics/
-│
-├── Data/
-│   ├── Raw Data/
-│   │   ├── olist_orders_dataset.csv
-│   │   ├── olist_order_items_dataset.csv
-│   │   ├── olist_order_payments_dataset.csv
-│   │   ├── olist_order_reviews_dataset.csv
-│   │   ├── olist_customers_dataset.csv
-│   │   ├── olist_products_dataset.csv
-│   │   ├── olist_sellers_dataset.csv
-│   │   ├── product_category_name_translation.csv
-│   │   └── geolocation_change_log.csv
-│   │
-│   └── Clean Data/
-│       ├── olist_orders_dataset.csv.xlsx
-│       ├── olist_order_items_dataset.csv.xlsx
-│       ├── olist_order_payments_dataset.csv.xlsx
-│       ├── olist_order_reviews_dataset.csv.xlsx
-│       ├── olist_customers_dataset.csv.xlsx
-│       ├── olist_products_dataset.csv.xlsx
-│       ├── olist_sellers_dataset.csv.xlsx
-│       ├── product_category_name_translation.csv.xlsx
-│       └── geolocation_change_log.csv.xlsx
-│
-├── Notebook/
-│   └── Brazilian-Ecommerce-Analytics.ipynb
-│
-├── SQL/
-│   └── analysis_queries.sql
-│
-├── Visualizations/
-│   ├── sales/
-│   ├── products/
-│   ├── customers/
-│   ├── sellers/
-│   ├── delivery/
-│   ├── payments/
-│   └── reviews/
-│
+## Repository Structure
+
+```text
+Brazilian-E-commerce-Dataset/
 ├── Dashboard/
-│   └── Olist-Ecommerce-Dashboard.pbix
-│
+│   └── olist_dashboard_full.html
+├── Data/                     # cleaned source tables (.xlsx)
+├── Notebooks/
+│   └── Brazillian-Ecommerce-Analytics.ipynb
+├── SQL/
+│   ├── schema.sql
+│   └── extract_analytics_data.sql
+├── Visualizations/           # 15 charts (PNG)
 └── README.md
 ```
 
-**Repository Components**
+- **Notebooks/** holds the main analytical document: validation, cleaning, analysis, insights, and recommendations, with Markdown explanations throughout.
+- **SQL/** holds `schema.sql` (the normalized MySQL schema with keys and indexes) and `extract_analytics_data.sql` (queries that pull an analysis-ready, order-item-level table out of the schema).
+- **Visualizations/** holds the charts generated by the notebook.
 
-- **Data/Raw Data/** — Contains the original source datasets before cleaning.
-- **Data/Clean Data/** — Contains the cleaned datasets used for the final analysis.
-- **Notebook/** — Contains the complete Jupyter Notebook documenting the analytical workflow from validation through business recommendations.
-- **SQL/** — Contains SQL queries used for relational analysis, aggregation, validation, and supporting analytical work.
-- **Visualizations/** — Contains the charts generated during the analysis and selected visuals used to communicate findings.
-- **Dashboard/** — Contains the final interactive Power BI dashboard used to present the major business metrics and findings.
+---
 
-## 9. Data Analysis Workflow
+## How to Reproduce
 
-The project follows a reproducible analytical workflow.
+**1. Clone the repository**
 
-**Step 1 — Data Loading**
-The nine source tables are loaded into Python using Pandas.
-
-**Step 2 — Data Validation**
-The structure, data types, missing values, duplicates, keys, relationships, and date logic are checked.
-
-**Step 3 — Data Cleaning**
-Invalid or problematic values are investigated and corrected where appropriate.
-
-**Step 4 — Data Integration**
-Related tables are joined using validated keys such as: `customer_id`, `order_id`, `product_id`, `seller_id`, `product_category_name`.
-
-**Step 5 — Feature Engineering**
-Additional analytical variables are created where required, including metrics related to: revenue, delivery duration, delivery delay, customer purchasing frequency, customer monetary value, repeat purchasing.
-
-**Step 6 — Exploratory Analysis**
-The data is examined through statistical summaries and visualizations.
-
-**Step 7 — Business Analysis**
-The analytical results are organized around the project's business questions.
-
-**Step 8 — Visualization**
-Important findings are communicated through charts and dashboard components.
-
-**Step 9 — Business Insights**
-Patterns are interpreted from a commercial and operational perspective.
-
-**Step 10 — Recommendations**
-Actionable recommendations are developed from the evidence identified during analysis.
-
-## 10. SQL Analysis
-
-SQL is used to demonstrate relational data analysis and querying across the Olist datasets.
-
-Analytical SQL tasks include:
-
-- Joining related tables
-- Aggregating sales
-- Ranking sellers
-- Analyzing product categories
-- Calculating customer metrics
-- Examining payment behavior
-- Validating relationships
-- Supporting business-question analysis
-
-SQL queries are stored separately in `SQL/analysis_queries.sql`.
-
-This allows the relational analysis to be reviewed independently from the Python notebook.
-
-## 11. Jupyter Notebook
-
-The Jupyter Notebook serves as the primary analytical document for the project.
-
-It contains:
-
-- Project overview
-- Business problem
-- Dataset documentation
-- Data architecture
-- Data loading
-- Data validation
-- Data preparation
-- Exploratory data analysis
-- Business-question analysis
-- Visualizations
-- Key findings
-- Business insights
-- Recommendations
-- Conclusion
-
-Each major section includes Markdown explanations describing why the analysis is being performed, the methodology used, and how the results should be interpreted.
-
-## 12. Visualizations
-
-The project includes visualizations covering major analytical areas such as:
-
-- Revenue trends
-- Order trends
-- Product category performance
-- Customer distribution
-- Geographic concentration
-- Seller performance
-- Delivery performance
-- Review scores
-- Payment methods
-- Installment behavior
-
-The `Visualizations/` directory contains selected charts generated during the analysis.
-
-## 13. Dashboard
-
-An interactive Power BI dashboard summarizes the most important business metrics and analytical findings.
-
-The dashboard is designed to provide an executive-level overview of:
-
-- Revenue
-- Orders
-- Average order value
-- Product performance
-- Customer geography
-- Seller performance
-- Delivery performance
-- Customer satisfaction
-- Payment behavior
-
-**Dashboard Preview**
-
-_Add screenshots here:_
-
-`[ Dashboard Screenshot ]`
-
-`[ Dashboard Screenshot ]`
-
-The Power BI project file is located in `Dashboard/`.
-
-## 14. Key Findings
-
-The final findings are based on the validated and integrated datasets.
-
-**Sales Performance**
-The analysis identifies the overall revenue and order trends throughout the observed period and highlights significant changes in marketplace activity.
-
-**Product Performance**
-Category-level analysis identifies the products and categories contributing the greatest sales volume and revenue.
-
-**Customer Geography**
-Customer analysis identifies geographic areas where marketplace activity is concentrated and evaluates whether customer concentration corresponds with revenue concentration.
-
-**Seller Performance**
-Seller analysis identifies high-performing sellers and evaluates the concentration of marketplace revenue across the seller base.
-
-**Delivery Performance**
-Delivery analysis measures typical delivery duration and compares actual delivery dates with estimated delivery dates to evaluate logistics reliability.
-
-**Customer Satisfaction**
-Review analysis examines customer ratings and investigates the relationship between delivery performance and customer satisfaction.
-
-**Payment Behavior**
-Payment analysis identifies the most frequently used payment methods and examines installment behavior.
-
-Detailed numerical results and supporting charts are available in the Jupyter Notebook and dashboard.
-
-## 15. Business Insights
-
-The analysis translates statistical results into business-oriented observations.
-
-**Commercial Performance**
-High-performing categories can be prioritized for promotional activity, inventory planning, and seller development.
-
-**Geographic Concentration**
-Strong customer concentration can indicate established market demand while also highlighting regions that may require further investigation for expansion opportunities.
-
-**Seller Ecosystem**
-Revenue concentration among a small number of sellers may represent both an opportunity for strategic seller partnerships and a potential dependency risk.
-
-**Logistics**
-Delivery delays can be investigated as a potential contributor to poor customer experiences, particularly when lower review scores are observed alongside late deliveries.
-
-**Payment Behavior**
-Payment and installment preferences provide insight into customer purchasing behavior and can inform promotional and pricing strategies.
-
-## 16. Business Recommendations
-
-Recommendations are based on the evidence identified during the analysis.
-
-**Prioritize high-performing product categories**
-Focus commercial and promotional efforts on categories demonstrating strong revenue and sales performance.
-
-**Monitor delivery performance**
-Identify sellers, regions, and categories with consistently poor delivery performance.
-
-**Investigate low customer ratings**
-Examine delivery, product categories, and other available variables associated with poor customer experiences.
-
-**Explore geographic opportunities**
-Evaluate regions with lower marketplace activity for potential customer and seller expansion.
-
-**Monitor seller revenue concentration**
-Maintain strong relationships with high-performing sellers while encouraging a diversified seller ecosystem.
-
-**Use payment behavior strategically**
-Consider installment and payment-method preferences when developing promotions and pricing strategies.
-
-## 17. Engineering and Analytical Decisions
-
-**Relational Structure**
-The original multi-table structure was preserved rather than immediately flattening all data into a single dataset. This maintains the relationships between customers, orders, products, sellers, payments, and reviews.
-
-**Data Validation Before Analysis**
-Data-quality checks were performed before relying on the data for business conclusions.
-
-**Legitimate Nulls**
-Missing values were evaluated according to their business meaning rather than automatically removed.
-
-**Customer Identification**
-`customer_unique_id` was used when analysis required identification of the same customer across multiple orders.
-
-**Duplicate Source File**
-The geolocation file was verified against the orders dataset and excluded after being identified as a duplicate.
-
-**Observational Relationships**
-Associations discovered during the analysis are not automatically interpreted as causal relationships. For example, an observed relationship between delivery delays and review scores does not prove that delivery delays alone caused lower ratings.
-
-## 18. Data Validation and Testing
-
-Traditional software unit testing is not the primary testing approach for this project.
-
-Instead, analytical correctness is supported through structured data-quality validation.
-
-The notebook checks:
-
-- Full-row duplicates
-- Primary-key uniqueness
-- Invalid numeric values
-- Review-score validity
-- Payment categories
-- Order statuses
-- Geographic values
-- Foreign-key relationships
-- Orphaned records
-- Date ordering
-- Date ranges
-- Outliers
-- Duplicate source files
-- Join behavior
-
-The validation process found zero orphaned records across the checked foreign-key relationships.
-
-A minor inconsistency was identified in which 23 orders contained carrier-pickup timestamps later than customer-delivery timestamps. These records were retained and documented because the available data does not provide enough information to determine the original cause.
-
-## 19. Limitations
-
-**Historical Data**
-The dataset represents historical Olist marketplace activity and does not describe current marketplace performance.
-
-**Limited Customer Information**
-Customer information is anonymized and does not contain extensive demographic attributes.
-
-**No True Geolocation Data**
-The supplied geolocation file was identified as a duplicate of the orders dataset. Geographic analysis is therefore limited to the available customer and seller location fields.
-
-**Limited Profitability Analysis**
-Revenue and transaction values are available, but complete operating costs are not.
-
-Therefore: Revenue ≠ Profit
-
-The project does not claim to measure true business profitability.
-
-**Observational Analysis**
-The findings identify relationships and patterns within the data but do not establish causation.
-
-**Historical Customer Window**
-The observation period limits the ability to measure very long-term customer lifetime behavior.
-
-## 20. Future Improvements
-
-Potential extensions include:
-
-- Expand the Power BI dashboard
-- Add automated data-quality checks
-- Build reusable SQL analytical views
-- Develop advanced customer segmentation
-- Improve RFM segmentation
-- Perform customer lifetime value analysis
-- Develop sales forecasting
-- Investigate delivery-delay prediction
-- Build automated ETL pipelines
-- Add geographic mapping
-- Automate dashboard refreshes
-- Deploy the analytics project as an interactive web application
-
-## 21. Project Deliverables
-
-| Component | Status |
-|---|---|
-| Raw Dataset | Complete |
-| Cleaned Dataset | Complete |
-| Data Validation | Complete |
-| SQL Analysis | Complete |
-| Jupyter Notebook | Complete |
-| Exploratory Data Analysis | Complete |
-| Business Analysis | Complete |
-| Visualizations | Complete |
-| Key Findings | Complete |
-| Business Recommendations | Complete |
-| Power BI Dashboard | Complete |
-| GitHub Documentation | Complete |
-
-## 22. Conclusion
-
-This project demonstrates an end-to-end approach to analyzing a real-world relational e-commerce dataset.
-
-The analysis moves beyond treating the data as a collection of spreadsheets. The source tables are validated, cleaned, related through their keys, analyzed using both Python and SQL, visualized, and presented through an interactive dashboard.
-
-The overall analytical process can be summarized as:
-
-```
-Raw Data
-    ↓
-Data Quality
-    ↓
-Data Preparation
-    ↓
-SQL + Python Analysis
-    ↓
-Visualization
-    ↓
-Dashboard
-    ↓
-Business Insights
-    ↓
-Recommendations
+```bash
+git clone https://github.com/jamesloydtapdasan-beep/Brazilian-E-commerce-Dataset.git
+cd Brazilian-E-commerce-Dataset
 ```
 
-The project demonstrates practical skills in data cleaning, relational analysis, exploratory data analysis, visualization, business intelligence, and analytical communication.
+**2. Install dependencies**
 
-## 23. Dataset Attribution
+```bash
+pip install pandas numpy openpyxl matplotlib seaborn jupyter
+```
 
-This project uses the Brazilian E-Commerce Public Dataset by Olist.
+**3. Run the notebook**
 
-The original dataset should be properly attributed to its publisher when the dataset or derived materials are shared publicly.
+```bash
+cd Notebooks
+jupyter notebook Brazillian-Ecommerce-Analytics.ipynb
+```
 
-## 24. License
+The notebook reads the data from `../Data/Clean Data` by default. To point it elsewhere, set the environment variables `OLIST_DATA_DIR` (input data) and `OLIST_VIZ_DIR` (chart output) before launching.
 
-This repository is intended for educational and portfolio purposes.
+**4. (Optional) Rebuild the database in MySQL**
 
-The original dataset remains subject to its original licensing and usage terms. Users should review the dataset's original terms before redistributing the source data.
+Run `SQL/schema.sql`, import the eight cleaned tables, then run `SQL/extract_analytics_data.sql`.
+
+**5. Explore the dashboard**
+
+Open `Dashboard/olist_dashboard_full.html` in a browser.
+
+---
+
+## Limitations
+
+- **Historical data:** September 2016 to October 2018 only; it does not describe the marketplace today.
+- **No profit data:** revenue is not profit, because the dataset has no cost information.
+- **No true geolocation:** the supplied geolocation file was a duplicate of orders, so geography is limited to city and state.
+- **Observational analysis:** relationships such as delays and low reviews do not prove causation.
+- **Limited customer window:** the period is too short for reliable customer-lifetime-value analysis.
+- **Anonymized customers:** there are no demographic attributes beyond location.
+
+---
+
+## Dataset Attribution and License
+
+This project uses the **Brazilian E-Commerce Public Dataset by Olist**, published on Kaggle. Please credit Olist when sharing the data or derived materials.
+
+This repository is for educational and portfolio purposes. The original dataset remains subject to its own license and usage terms, so review them before redistributing the source data.
+
+---
+
+## Author
+
+**James Loyd Tapdasan** · [GitHub](https://github.com/jamesloydtapdasan-beep)
