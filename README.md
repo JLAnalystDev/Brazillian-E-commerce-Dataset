@@ -8,6 +8,16 @@
 
 An end-to-end analytics project on the **Olist Brazilian E-Commerce Public Dataset**: nine relational tables, roughly 100,000 orders placed between September 2016 and October 2018. The project validates and joins the data, analyzes sales, products, customers, sellers, payments, delivery, and reviews in Python and SQL, and presents the results in an interactive HTML dashboard with business recommendations.
 
+## 📊 Live Dashboard
+
+> [!IMPORTANT]
+> **To open the dashboard:** copy the link below and paste it into Chrome.
+
+```
+https://jlanalystdev.github.io/Brazillian-E-commerce-Dataset/Dashboard/olist_dashboard_full.html
+```
+
+Or click here: [**Open the Olist Dashboard**](https://jlanalystdev.github.io/Brazillian-E-commerce-Dataset/Dashboard/olist_dashboard_full.html)
 ---
 
 ## Table of Contents
